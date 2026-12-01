@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">皇室战争 AI 实验室</string>
+    <string name="accessibility_description">为用户授权的游戏测试预留触控能力。当前版本不会自动点击游戏。</string>
+</resources>
