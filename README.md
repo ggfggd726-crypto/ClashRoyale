@@ -1,44 +1,27 @@
-# 皇室战争 AI 实验室（Android 原型）
+# AI 实验控制台（手机云编译版）
 
-这是第一阶段 Android 工程：先验证手机端屏幕采集和运行环境，再逐步加入游戏画面识别、策略学习与训练营测试。
+## 本版内容
+- 卡组名称、8张卡牌及费用编辑、自动保存
+- 卡组 JSON 导出
+- 截图本地预览、手动局势观察与复盘记录
+- 策略实验记录、模拟数据生成/停止
+- JSON 备份导出
+- Android WebView 工程
+- GitHub Actions 云端编译 APK 工作流（手动触发 + main/master 推送触发）
 
-## 当前版本包含
-- Kotlin Android 应用入口和状态页面。
-- 使用 Android MediaProjection 的用户授权屏幕采集。
-- 前台服务与采集帧计数。
-- 可选无障碍服务声明，需用户在系统设置中自行开启。
-- GitHub Actions 云端 Debug APK 编译工作流。
+## 用手机云编译
+1. 解压本工程 ZIP。
+2. 在 GitHub 网页创建一个新仓库。
+3. 将本文件夹中的项目文件上传到仓库根目录（确保 `.github/workflows/android-build.yml` 一并上传）。
+4. 打开仓库 `Actions` 页面，选 `Android APK Build`，点击 `Run workflow`。
+5. 等待工作流显示绿色成功。
+6. 打开完成的工作流记录，页面底部 `Artifacts` 下载 `AI-experiment-console-debug-apk`，解压得到 `app-debug.apk` 并安装。
 
-## 当前版本不包含
-- 皇室战争卡牌、兵种、圣水、塔血量等视觉识别。
-- 强化学习训练器、奖励函数或可持续训练模型。
-- 自动出牌或自动触控。
-- 屏幕图像保存（当前只统计采集回调帧数）。
+GitHub Actions 需登录 GitHub 账户，免费额度/限制以账户当前规则为准。
 
-请不要把这个原型误认为已经完成的游戏 AI。
 
-## 上传到 GitHub
-1. 解压 ZIP。
-2. 打开仓库 `ggfggd726-crypto/ClashRoyale`。
-3. 选择 **Add file → Upload files**。
-4. 上传解压后项目里的全部文件和文件夹，注意包含隐藏的 `.github` 文件夹。
-5. 提交到 `main` 分支。
+## 本地编译
+Android Studio 打开工程，或在配置 Android SDK 的环境中执行 `gradle assembleDebug`。
 
-## 云端编译 APK
-上传成功后，打开仓库 **Actions** 页面，等待 `Build Android APK` 工作流完成。
-打开成功的运行记录，在 Artifacts 区域下载 `ClashRoyaleAI-debug-apk`，解压后得到 `app-debug.apk`。
-也可以在 Actions 页面手动运行 `Build Android APK`。
-
-## 安装
-将 `app-debug.apk` 下载到安卓手机，允许系统对该文件来源安装应用，然后安装并打开。
-首次点击“授权并开始屏幕采集”时，系统会弹出屏幕共享授权窗口，需要由用户确认。
-
-## 后续开发路线
-1. 屏幕采集与权限验证。
-2. 游戏画面解析和状态识别。
-3. 训练营数据采集、动作空间与奖励设计。
-4. 离线策略训练、模型版本管理和安全测试控制。
-5. 在允许的测试环境中逐步验证策略效果。
-
-## 注意
-请遵守 Supercell 的服务条款和游戏规则。优先仅在训练营或明确允许的测试环境中验证。Debug APK 尚未签名为正式发布版本。
+## 边界
+此应用当前是本地实验记录、截图预览与模拟数据工具；不含游戏自动识别、自动操作或作弊控制功能。模拟结果不代表真实战绩。

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0a1020"><title>AI 实验控制台</title>
+<style>
+:root{--bg:#0a1020;--panel:#121d31;--panel2:#0d1728;--line:#263a58;--text:#e7eefb;--muted:#93a7c3;--blue:#5b9cff;--green:#36d399;--amber:#f7b955;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142448 0,#0a1020 52%);color:var(--text);font:14px system-ui,-apple-system,"Noto Sans SC",sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(130deg,#1b2d55,#15223b 65%,#0f1b30);border-bottom:1px solid #30466b}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#c0d1ed;font-size:12px}main{max-width:980px;margin:auto;padding:14px}
+.card{background:linear-gradient(160deg,#14223a,#111b2d);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 13px;box-shadow:0 8px 24px #0002}
+h2{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{padding:11px;background:#0b1628;border:1px solid #20324c;border-radius:11px}.stat small{color:var(--muted);display:block}.stat strong{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+button{border:1px solid #3863a0;border-radius:10px;background:#2e69c4;color:#fff;padding:11px 13px;font-weight:700;cursor:pointer}button.secondary{background:#26374f;border-color:#354a65}button.warn{background:#8c5c17;border-color:#a7772c}button.danger{background:#8f2839;border-color:#aa3c4e}.buttons{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;margin-top:5px;border:1px solid #334a69;border-radius:9px;background:#091426;color:var(--text);padding:10px;font:inherit}label{display:block;color:#bfcee4;font-size:12px}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cardSlot{padding:9px;background:#0b1628;border:1px solid #2b4262;border-radius:10px}.cardSlot input{padding:8px}
+.notice{padding:10px;border-left:3px solid var(--amber);background:#2b2518;border-radius:8px;color:#f5dfb5;font-size:12px;line-height:1.5}
+.preview{max-width:100%;max-height:420px;object-fit:contain;display:block;margin:10px auto;border-radius:10px;background:#050a12}.empty{border:1px dashed #3a4e6a;border-radius:10px;padding:25px;text-align:center;color:var(--muted)}
+.log{height:155px;overflow:auto;background:#07101d;border:1px solid #1c2c43;border-radius:9px;padding:10px;font-size:12px;white-space:pre-wrap;line-height:1.5}
+.progress{height:8px;background:#27374d;border-radius:8px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#4d8cff,#35d49a);width:0}
+footer{text-align:center;color:#667b98;font-size:11px;padding:10px 18px 24px}
+@media(min-width:700px){.stats4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>AI 实验控制台</h1><p>本地离线工具 · 卡组资料 · 截图观察 · 策略记录 · 模拟实验</p></header>
+<main>
+<section class="card"><h2>运行概况</h2><div class="grid stats4">
+<div class="stat"><small>实验记录</small><strong id="records">0</strong></div><div class="stat"><small>模拟轮次</small><strong id="episodes">0</strong></div><div class="stat"><small>近期模拟结果</small><strong id="rate">—</strong></div><div class="stat"><small>当前状态</small><strong id="status">待开始</strong></div></div>
+<div class="buttons" style="margin-top:12px"><button id="runSim">运行 100 轮模拟</button><button class="secondary" id="stopSim">停止</button><button class="danger" id="clear">清除本地数据</button></div><div class="progress"><i id="bar"></i></div><p class="sub">模拟结果仅用于检验数据记录与规则表现，不是实际游戏胜率，也不会控制其他应用。</p></section>
+<section class="card"><h2>卡组资料</h2><p class="sub">编辑后自动保存在此设备。卡牌费用是手动填写的资料，方便做基础统计。</p><div class="deck" id="deck"></div><div class="grid three" style="margin-top:10px"><div class="stat"><small>卡组平均费用</small><strong id="avg">0.0</strong></div><div class="stat"><small>卡牌数量</small><strong id="count">8</strong></div><div class="stat"><small>卡组名称</small><strong id="deckName">自定义卡组</strong></div></div><label style="margin-top:10px">卡组名称<input id="name" placeholder="输入名称"></label><button class="secondary" id="exportDeck" style="margin-top:10px">导出卡组 JSON</button></section>
+<section class="card"><h2>截图观察区</h2><p class="sub">上传截图后在本地预览；本版本不自动识别画面，也不向游戏发送操作。</p><input type="file" id="imageFile" accept="image/*"><div id="imageArea" class="empty">尚未选择图片</div><div class="grid" style="margin-top:10px"><label>观察到的局势<textarea id="observation" rows="3" placeholder="例如：对方右路有单位推进，我方圣水约 5……"></textarea></label><label>你的分析 / 备注<textarea id="notes" rows="3" placeholder="记录判断依据、可能的风险或复盘结论"></textarea></label></div><button id="saveObservation" style="margin-top:10px">保存观察记录</button></section>
+<section class="card"><h2>策略实验记录</h2><div class="grid"><label>实验标签<input id="tag" placeholder="例如：低费防守 / 资源管理"></label><label>实验说明<textarea id="experiment" rows="2" placeholder="写下本次实验的规则或假设"></textarea></label></div><div class="buttons" style="margin-top:10px"><button id="saveExperiment">保存实验</button><button class="secondary" id="exportData">导出全部记录</button></div><p class="sub">所有记录仅保存在本机浏览器存储中；卸载应用、清理数据可能造成记录丢失，请定期导出备份。</p></section>
+<section class="card"><h2>本地日志</h2><div class="log" id="log">控制台已初始化。数据默认仅保存在本机。</div></section>
+<section class="card"><h2>当前版本边界</h2><div class="notice">已完善本地界面、资料管理、截图预览、实验记录与导出。尚未实现图像识别、联网服务、真实游戏控制或自动操作。模拟数据不会冒充真实战绩。</div></section>
+</main><footer>AI Lab · Local-first build</footer>
+<script>
+const $=id=>document.getElementById(id);
+const defaults=[["骑士",3],["弓箭手",3],["巨人",5],["火球",4],["骷髅军团",3],["电击法术",2],["飞龙宝宝",4],["加农炮",3]];
+let data={deck:defaults.map(x=>({name:x[0],cost:x[1]})),deckName:"自定义卡组",episodes:0,records:[],observations:[],experiments:[]},timer=null;
+try{let saved=JSON.parse(localStorage.getItem("ai_lab_v1")||"null");if(saved)data={...data,...saved}}catch{}
+function log(s){$("log").textContent=new Date().toLocaleTimeString()+" · "+s+"\n"+$("log").textContent.slice(0,4500)}
+function save(){try{localStorage.setItem("ai_lab_v1",JSON.stringify(data))}catch(e){log("保存失败：本机存储空间可能不足")}}
+function renderDeck(){ $("deck").innerHTML=data.deck.map((c,i)=>`<div class="cardSlot"><label>卡牌 ${i+1}<input data-name="${i}" value="${escapeHtml(c.name)}"></label><label>费用<input data-cost="${i}" type="number" min="0" max="20" value="${c.cost}"></label></div>`).join("");document.querySelectorAll("[data-name]").forEach(el=>el.onchange=()=>{data.deck[+el.dataset.name].name=el.value;save();renderStats()});document.querySelectorAll("[data-cost]").forEach(el=>el.onchange=()=>{data.deck[+el.dataset.cost].cost=Math.max(0,Math.min(20,+el.value||0));save();renderStats()});renderStats()}
+function renderStats(){let avg=data.deck.reduce((s,c)=>s+(+c.cost||0),0)/Math.max(data.deck.length,1);$("avg").textContent=avg.toFixed(2);$("count").textContent=data.deck.length;$("deckName").textContent=data.deckName;$("episodes").textContent=data.episodes.toLocaleString();$("records").textContent=(data.observations.length+data.experiments.length).toLocaleString();let recent=data.records.slice(-100),wins=recent.filter(x=>x).length;$("rate").textContent=recent.length?(wins/recent.length*100).toFixed(1)+"%":"—";$("bar").style.width=Math.min(100,data.episodes/10000*100)+"%";$("status").textContent=timer?"模拟中":"待开始";save()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportJson(filename,obj){let blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+renderDeck();renderStats();$("name").value=data.deckName;$("name").onchange=()=>{data.deckName=$("name").value;renderStats()};
+$("runSim").onclick=()=>{if(timer)return;timer=setInterval(()=>{for(let i=0;i<10;i++){data.episodes++;data.records.push(Math.random()<.5);if(data.records.length>500)data.records.shift()}renderStats()},80);log("模拟数据生成开始（仅用于界面与记录测试）")};
+$("stopSim").onclick=()=>{clearInterval(timer);timer=null;renderStats();log("模拟已停止")};
+$("clear").onclick=()=>{if(confirm("确定清除本地所有记录和模拟数据？")){clearInterval(timer);timer=null;data={deck:defaults.map(x=>({name:x[0],cost:x[1]})),deckName:"自定义卡组",episodes:0,records:[],observations:[],experiments:[]};renderDeck();$("name").value=data.deckName;renderStats();log("本地数据已清空")}};
+$("exportDeck").onclick=()=>exportJson("deck.json",{name:data.deckName,cards:data.deck});
+$("exportData").onclick=()=>exportJson("ai_lab_backup.json",data);
+let imageUrl=null;$("imageFile").onchange=e=>{let file=e.target.files[0];if(!file)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);$("imageArea").className="";$("imageArea").innerHTML=`<img class="preview" alt="上传截图预览" src="${imageUrl}">`};
+$("saveObservation").onclick=()=>{let observation=$("observation").value.trim(),notes=$("notes").value.trim();if(!observation&&!notes){alert("请先填写观察或备注");return}data.observations.push({time:new Date().toISOString(),observation,notes});$("observation").value="";$("notes").value="";renderStats();log("已保存一条观察记录")};
+$("saveExperiment").onclick=()=>{let tag=$("tag").value.trim(),experiment=$("experiment").value.trim();if(!tag&&!experiment){alert("请填写实验标签或说明");return}data.experiments.push({time:new Date().toISOString(),tag,experiment});$("tag").value="";$("experiment").value="";renderStats();log("实验记录已保存")};
+</script></body></html>
